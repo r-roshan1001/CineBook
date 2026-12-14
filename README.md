@@ -358,7 +358,7 @@ B.Tech – Information Technology
 
 Narula Institute of Technology, Kolkata
 
-GitHub: https://github.com/ritikraj1061-cyber
+GitHub: https://github.com/r-roshan1001/CineBook
 
 ---
 

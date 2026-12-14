@@ -1,0 +1,17 @@
+PRAGMA foreign_keys = ON;
+BEGIN;
+CREATE TABLE customers (customer_id INTEGER PRIMARY KEY, full_name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, city TEXT NOT NULL, joined_on TEXT NOT NULL);
+CREATE TABLE movies (movie_id INTEGER PRIMARY KEY, title TEXT NOT NULL, genre TEXT NOT NULL, language TEXT NOT NULL, duration_min INTEGER NOT NULL CHECK(duration_min>0), release_date TEXT NOT NULL, rating REAL CHECK(rating BETWEEN 0 AND 10));
+CREATE TABLE theaters (theater_id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);
+CREATE TABLE screens (screen_id INTEGER PRIMARY KEY, theater_id INTEGER NOT NULL REFERENCES theaters, screen_name TEXT NOT NULL, UNIQUE(theater_id,screen_name));
+CREATE TABLE seats (seat_id INTEGER PRIMARY KEY, screen_id INTEGER NOT NULL REFERENCES screens, seat_label TEXT NOT NULL, seat_type TEXT NOT NULL CHECK(seat_type IN ('Regular','Premium')), UNIQUE(screen_id,seat_label), UNIQUE(seat_id,screen_id));
+CREATE TABLE shows (show_id INTEGER PRIMARY KEY, movie_id INTEGER NOT NULL REFERENCES movies, screen_id INTEGER NOT NULL REFERENCES screens, starts_at TEXT NOT NULL, price NUMERIC NOT NULL CHECK(price>0), UNIQUE(screen_id,starts_at), UNIQUE(show_id,screen_id));
+CREATE TABLE bookings (booking_id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers, show_id INTEGER NOT NULL REFERENCES shows, booked_at TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('Confirmed','Pending','Cancelled')), UNIQUE(booking_id,show_id));
+CREATE TABLE tickets (ticket_id INTEGER PRIMARY KEY, booking_id INTEGER NOT NULL, show_id INTEGER NOT NULL, screen_id INTEGER NOT NULL, seat_id INTEGER NOT NULL, fare NUMERIC NOT NULL CHECK(fare>0), status TEXT NOT NULL CHECK(status IN ('Reserved','Released')), FOREIGN KEY(booking_id,show_id) REFERENCES bookings(booking_id,show_id), FOREIGN KEY(show_id,screen_id) REFERENCES shows(show_id,screen_id), FOREIGN KEY(seat_id,screen_id) REFERENCES seats(seat_id,screen_id));
+CREATE UNIQUE INDEX uq_active_show_seat ON tickets(show_id,seat_id) WHERE status='Reserved';
+CREATE TABLE payments (payment_id INTEGER PRIMARY KEY, booking_id INTEGER NOT NULL UNIQUE REFERENCES bookings, amount NUMERIC NOT NULL CHECK(amount>=0), method TEXT NOT NULL CHECK(method IN ('UPI','Card','Cash')), status TEXT NOT NULL CHECK(status IN ('Paid','Pending','Refunded','Failed')), paid_at TEXT);
+CREATE INDEX idx_shows_movie ON shows(movie_id,starts_at);
+CREATE INDEX idx_bookings_customer ON bookings(customer_id);
+CREATE INDEX idx_bookings_show ON bookings(show_id);
+CREATE INDEX idx_tickets_booking ON tickets(booking_id);
+COMMIT;
